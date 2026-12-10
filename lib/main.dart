@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import 'screens/home_screen.dart';
+import 'screens/main_shell.dart';
 
 void main() {
   runApp(const EcoNavApp());
@@ -59,10 +59,10 @@ class _EcoNavAppState extends State<EcoNavApp> {
                 });
               },
             )
-          : HomeScreen(
-              themeMode: _themeMode,
-              onThemeChanged: changeTheme,
-            ),
+          : MainShell(
+    themeMode: _themeMode,
+    onThemeChanged: changeTheme,
+  ),
     );
   }
 }

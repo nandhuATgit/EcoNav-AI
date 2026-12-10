@@ -1,14 +1,19 @@
 
 import 'package:flutter/material.dart';
+import 'sos_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeChanged;
+  final ValueChanged<int> onNavigate;
+  final VoidCallback onOpenMessages;
 
   const HomeScreen({
     super.key,
     required this.themeMode,
     required this.onThemeChanged,
+     required this.onNavigate,
+    required this.onOpenMessages,
   });
 
   static const Color teal = Color(0xFF19B6A0);
@@ -139,7 +144,7 @@ class HomeScreen extends StatelessWidget {
         ),
       ),
 
-      bottomNavigationBar: _bottomNavigation(context),
+    
     );
   }
 
@@ -429,7 +434,10 @@ class HomeScreen extends StatelessWidget {
             width: double.infinity,
             height: 46,
             child: ElevatedButton.icon(
-              onPressed: () => _showSOS(context),
+              onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SosScreen()),
+            ),
               icon: const Icon(Icons.sos_rounded),
               label: const Text(
                 'SEND SOS ALERT',
@@ -617,16 +625,13 @@ class HomeScreen extends StatelessWidget {
 
         return InkWell(
           borderRadius: BorderRadius.circular(19),
-          onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  '${feature['title']} module will be connected soon.',
-                ),
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
-          },
+         onTap: () {
+            if (feature['title'] == 'Messages') {
+              onOpenMessages();
+          } else {
+            onNavigate(index + 1);
+          }
+},
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -809,52 +814,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   // BOTTOM NAVIGATION
-  Widget _bottomNavigation(BuildContext context) {
-    return NavigationBar(
-      backgroundColor: cardColor,
-      indicatorColor: teal.withOpacity(0.18),
-      selectedIndex: 0,
-      onDestinationSelected: (index) {
-        final labels = [
-          'Home',
-          'AI Assistant',
-          'Navigation',
-          'Resources',
-        ];
-
-        if (index == 0) return;
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('${labels[index]} will be connected soon.'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      },
-      destinations: const [
-        NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home_rounded),
-          label: 'Home',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.smart_toy_outlined),
-          selectedIcon: Icon(Icons.smart_toy_rounded),
-          label: 'AI',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.map_outlined),
-          selectedIcon: Icon(Icons.map_rounded),
-          label: 'Maps',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.local_hospital_outlined),
-          selectedIcon: Icon(Icons.local_hospital_rounded),
-          label: 'Resources',
-        ),
-      ],
-    );
-  }
+  
 
   // SETTINGS BOTTOM SHEET
   void _showSettings(BuildContext context) {
