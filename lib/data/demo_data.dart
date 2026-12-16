@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/models.dart';
 
 /// All demo content lives here. In the "local data management" module,

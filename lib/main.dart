@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'screens/main_shell.dart';
 
 void main() {
@@ -26,9 +26,11 @@ class _EcoNavAppState extends State<EcoNavApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'EcoNav AI',
-      themeMode: _themeMode,
+  debugShowCheckedModeBanner: false,
+  title: 'EcoNav AI',
+  themeMode: _themeMode,
+
+  // Keep your existing theme, darkTheme and home configuration.
 
       darkTheme: ThemeData(
         useMaterial3: true,
@@ -60,9 +62,11 @@ class _EcoNavAppState extends State<EcoNavApp> {
               },
             )
           : MainShell(
-    themeMode: _themeMode,
-    onThemeChanged: changeTheme,
-  ),
+        themeMode: _themeMode,
+        onThemeChanged: changeTheme,
+      ),
+          
+      
     );
   }
 }
@@ -162,7 +166,7 @@ class _SplashScreenState extends State<SplashScreen>
                     boxShadow: [
                       BoxShadow(
                         color: const Color(0xFF19B6A0)
-                            .withOpacity(0.3),
+                            .withValues(alpha: 0.3),
                         blurRadius: 35,
                         spreadRadius: 5,
                       ),

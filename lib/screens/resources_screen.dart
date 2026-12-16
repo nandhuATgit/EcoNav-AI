@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../data/demo_data.dart';
 import '../models/models.dart';
 import '../theme/app_palette.dart';
@@ -123,10 +123,10 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 11),
                   decoration: BoxDecoration(
-                    color: Palette.red.withOpacity(0.12),
+                    color: Palette.red.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(14),
                     border:
-                        Border.all(color: Palette.red.withOpacity(0.4)),
+                        Border.all(color: Palette.red.withValues(alpha: 0.4)),
                   ),
                   child: Column(
                     children: [
@@ -163,7 +163,7 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: r.type.color.withOpacity(0.16),
+                  color: r.type.color.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: Icon(r.type.icon, color: r.type.color, size: 22),
@@ -221,7 +221,7 @@ class _ResourcesScreenState extends State<ResourcesScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.14),
+        color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(text,

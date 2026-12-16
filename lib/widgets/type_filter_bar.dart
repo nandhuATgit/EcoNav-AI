@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/models.dart';
 import '../theme/app_palette.dart';
 
@@ -39,7 +39,7 @@ class TypeFilterBar extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 13),
           decoration: BoxDecoration(
-            color: isSelected ? color.withOpacity(0.16) : p.cardColor,
+            color: isSelected ? color.withValues(alpha: 0.16) : p.cardColor,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: isSelected ? color : p.border),
           ),

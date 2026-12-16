@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared colours so every new screen matches HomeScreen in light and dark mode.
 class Palette {

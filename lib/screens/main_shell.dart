@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
+
 import '../theme/app_palette.dart';
 import 'ai_screen.dart';
 import 'home_screen.dart';
@@ -6,7 +8,6 @@ import 'maps_screen.dart';
 import 'messages_screen.dart';
 import 'resources_screen.dart';
 
-/// Holds the bottom navigation bar and the four main tabs.
 class MainShell extends StatefulWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeChanged;
@@ -27,7 +28,9 @@ class _MainShellState extends State<MainShell> {
   void _openMessages() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const MessagesScreen()),
+      MaterialPageRoute(
+        builder: (_) => const MessagesScreen(),
+      ),
     );
   }
 
@@ -38,17 +41,22 @@ class _MainShellState extends State<MainShell> {
     return PopScope(
       canPop: _index == 0,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _index = 0);
+        if (!didPop) {
+          setState(() => _index = 0);
+        }
       },
       child: Scaffold(
         backgroundColor: p.background,
+
         body: IndexedStack(
           index: _index,
           children: [
             HomeScreen(
               themeMode: widget.themeMode,
               onThemeChanged: widget.onThemeChanged,
-              onNavigate: (i) => setState(() => _index = i),
+              onNavigate: (i) {
+                setState(() => _index = i);
+              },
               onOpenMessages: _openMessages,
             ),
             const AiScreen(),
@@ -56,11 +64,14 @@ class _MainShellState extends State<MainShell> {
             const ResourcesScreen(),
           ],
         ),
+
         bottomNavigationBar: NavigationBar(
           backgroundColor: p.cardColor,
-          indicatorColor: Palette.teal.withOpacity(0.18),
+          indicatorColor: Palette.teal.withValues(alpha: 0.18),
           selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
+          onDestinationSelected: (i) {
+            setState(() => _index = i);
+          },
           destinations: const [
             NavigationDestination(
               icon: Icon(Icons.home_outlined),

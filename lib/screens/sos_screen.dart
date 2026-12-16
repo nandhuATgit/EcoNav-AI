@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../data/demo_data.dart';
 import '../models/models.dart';
 import '../theme/app_palette.dart';
@@ -105,7 +105,7 @@ class _SosScreenState extends State<SosScreen> {
               ),
               boxShadow: [
                 BoxShadow(
-                    color: Palette.red.withOpacity(0.45),
+                    color: Palette.red.withValues(alpha: 0.45),
                     blurRadius: 40,
                     spreadRadius: 6),
               ],

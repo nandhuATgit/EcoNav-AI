@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/app_palette.dart';
 
 class ScreenHeader extends StatelessWidget {
@@ -34,7 +34,7 @@ class ScreenHeader extends StatelessWidget {
           width: 43,
           height: 43,
           decoration: BoxDecoration(
-            color: color.withOpacity(0.16),
+            color: color.withValues(alpha: 0.16),
             borderRadius: BorderRadius.circular(13),
           ),
           child: Icon(icon, color: color, size: 23),
@@ -54,7 +54,7 @@ class ScreenHeader extends StatelessWidget {
             ],
           ),
         ),
-        if (trailing != null) trailing!,
+        ?trailing,
       ],
     );
   }

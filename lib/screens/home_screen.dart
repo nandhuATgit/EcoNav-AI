@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'sos_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -162,7 +162,7 @@ class HomeScreen extends StatelessWidget {
             borderRadius: BorderRadius.circular(15),
             boxShadow: [
               BoxShadow(
-                color: teal.withOpacity(0.25),
+                color: teal.withValues(alpha: 0.25),
                 blurRadius: 15,
               ),
             ],
@@ -394,7 +394,7 @@ class HomeScreen extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(21),
         border: Border.all(
-          color: const Color(0xFFEF6570).withOpacity(0.3),
+          color: const Color(0xFFEF6570).withValues(alpha: 0.3),
         ),
       ),
       child: Column(
@@ -964,7 +964,7 @@ class HomeScreen extends StatelessWidget {
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
           color: selected
-              ? teal.withOpacity(0.12)
+              ? teal.withValues(alpha: 0.12)
               : background,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
@@ -1012,41 +1012,4 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  // SOS DEMO
-  void _showSOS(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: cardColor,
-          icon: const Icon(
-            Icons.warning_rounded,
-            color: red,
-            size: 38,
-          ),
-          title: Text(
-            'Emergency SOS',
-            style: TextStyle(color: heading),
-          ),
-          content: Text(
-            'This is currently a UI demonstration. '
-            'No SOS alert is sent and your location is not shared.',
-            style: TextStyle(
-              color: muted,
-              height: 1.5,
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text(
-                'Close',
-                style: TextStyle(color: teal),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
 }

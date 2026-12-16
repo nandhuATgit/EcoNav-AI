@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../data/demo_data.dart';
 import '../models/models.dart';
 import '../theme/app_palette.dart';
@@ -79,7 +79,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     child: Row(
                       children: [
                         CircleAvatar(
-                          backgroundColor: c.color.withOpacity(0.18),
+                          backgroundColor: c.color.withValues(alpha: 0.18),
                           child: Icon(c.icon, color: c.color),
                         ),
                         const SizedBox(width: 12),

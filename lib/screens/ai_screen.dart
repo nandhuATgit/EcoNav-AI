@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../data/demo_data.dart';
 import '../models/models.dart';
 import '../theme/app_palette.dart';
@@ -91,7 +91,7 @@ class _AiScreenState extends State<AiScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 scrollDirection: Axis.horizontal,
                 itemCount: DemoData.suggestions.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, i) {
                   final s = DemoData.suggestions[i];
                   return InkWell(
