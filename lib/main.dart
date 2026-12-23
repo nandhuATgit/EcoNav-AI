@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'screens/main_shell.dart';
 
@@ -54,14 +53,14 @@ class _EcoNavAppState extends State<EcoNavApp> {
       ),
 
       home: _showSplash
-          ? SplashScreen(
-              onFinished: () {
-                setState(() {
-                  _showSplash = false;
-                });
-              },
-            )
-          : MainShell(
+    ? SplashScreen(
+        onFinished: () {
+          setState(() {
+            _showSplash = false;
+          });
+        },
+      )
+    : MainShell(
         themeMode: _themeMode,
         onThemeChanged: changeTheme,
       ),
