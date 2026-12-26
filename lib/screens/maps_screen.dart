@@ -11,7 +11,16 @@ import 'package:econav_ai/services/offline_route_engine.dart';
 
 
 class MapsScreen extends StatefulWidget {
-  const MapsScreen({super.key});
+  final String? destinationName;
+  final double? destinationLatitude;
+  final double? destinationLongitude;
+
+  const MapsScreen({
+    super.key,
+    this.destinationName,
+    this.destinationLatitude,
+    this.destinationLongitude,
+  });
 
   @override
   State<MapsScreen> createState() => _MapsScreenState();
@@ -63,6 +72,20 @@ Map<String, dynamic>? _routeResult;
     super.initState();
 
     _offlineStyle = offline.OfflineMapService.loadKeralaStyle();
+
+    if (widget.destinationName != null &&
+    widget.destinationLatitude != null &&
+    widget.destinationLongitude != null) {
+  final destination = <String, Object?>{
+    'name': widget.destinationName!,
+    'latitude': widget.destinationLatitude!,
+    'longitude': widget.destinationLongitude!,
+  };
+
+  _selectedPlace = destination;
+  _routeDestination = Map<String, Object?>.from(destination);
+  _isRoutePanelExpanded = true;
+}
 
     _initializeLocation();
     _initializeSearch();
@@ -327,8 +350,17 @@ try {
   if (!mounted) return;
 
   setState(() {
-    _currentPosition = position;
-  });
+  _currentPosition = position;
+
+  if (widget.destinationLatitude != null &&
+      widget.destinationLongitude != null) {
+    _routeStart = {
+      'name': 'My Current Location',
+      'latitude': position.latitude,
+      'longitude': position.longitude,
+    };
+  }
+});
 
   debugPrint(
     'Current GPS: ${position.latitude}, ${position.longitude}',
@@ -460,8 +492,21 @@ List<Geographic> get _routePoints {
 
               return MapLibreMap(
                  onMapCreated: (controller) {
-                _mapController = controller;
-                },
+                   _mapController = controller;
+
+                   if (widget.destinationLatitude != null &&
+                    widget.destinationLongitude != null) {
+                    controller.animateCamera(
+                     CameraUpdate.position(
+                     center: Geographic(
+                     lon: widget.destinationLongitude!,
+                     lat: widget.destinationLatitude!,
+                    ),
+                 zoom: 15,
+               ),
+               );
+             }
+           },
 
                 options: MapOptions(
                  style: snapshot.data!,

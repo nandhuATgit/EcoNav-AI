@@ -1,6 +1,8 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'sos_screen.dart';
+import 'rescue_login_screen.dart';
+import 'admin_approval_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final ThemeMode themeMode;
@@ -12,7 +14,7 @@ class HomeScreen extends StatelessWidget {
     super.key,
     required this.themeMode,
     required this.onThemeChanged,
-     required this.onNavigate,
+    required this.onNavigate,
     required this.onOpenMessages,
   });
 
@@ -41,7 +43,6 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: background,
-
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -96,6 +97,14 @@ class HomeScreen extends StatelessWidget {
 
                       _featureGrid(context, wide),
 
+                      const SizedBox(height: 24),
+
+                      _rescueTeamCard(context),
+
+                      const SizedBox(height: 14),
+
+                      _adminApprovalCard(context),
+
                       const SizedBox(height: 28),
 
                       _sectionHeading(
@@ -143,8 +152,6 @@ class HomeScreen extends StatelessWidget {
           },
         ),
       ),
-
-    
     );
   }
 
@@ -199,7 +206,6 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
 
-        // QUICK THEME TOGGLE
         IconButton(
           tooltip: 'Switch theme',
           onPressed: () {
@@ -215,7 +221,6 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
 
-        // SETTINGS BUTTON
         Container(
           decoration: BoxDecoration(
             color: cardColor,
@@ -246,6 +251,7 @@ class HomeScreen extends StatelessWidget {
             : 'Good Evening,';
 
     final now = DateTime.now();
+
     const months = [
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
@@ -435,9 +441,11 @@ class HomeScreen extends StatelessWidget {
             height: 46,
             child: ElevatedButton.icon(
               onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const SosScreen()),
-            ),
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const SosScreen(),
+                ),
+              ),
               icon: const Icon(Icons.sos_rounded),
               label: const Text(
                 'SEND SOS ALERT',
@@ -625,13 +633,13 @@ class HomeScreen extends StatelessWidget {
 
         return InkWell(
           borderRadius: BorderRadius.circular(19),
-         onTap: () {
+          onTap: () {
             if (feature['title'] == 'Messages') {
               onOpenMessages();
-          } else {
-            onNavigate(index + 1);
-          }
-},
+            } else {
+              onNavigate(index + 1);
+            }
+          },
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -683,6 +691,154 @@ class HomeScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  // RESCUE TEAM ACCESS
+  Widget _rescueTeamCard(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(
+          color: teal.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: teal.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Icons.shield_rounded,
+              color: teal,
+              size: 27,
+            ),
+          ),
+
+          const SizedBox(width: 14),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Rescue Team Access',
+                  style: TextStyle(
+                    color: heading,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  'Login for authorised rescue team members.',
+                  style: TextStyle(
+                    color: muted,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          IconButton(
+            tooltip: 'Rescue Team Login',
+            icon: const Icon(
+              Icons.arrow_forward_ios_rounded,
+              color: teal,
+              size: 19,
+            ),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const RescueLoginScreen(),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ADMIN APPROVAL
+  Widget _adminApprovalCard(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(19),
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const AdminApprovalScreen(),
+          ),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: cardColor,
+          borderRadius: BorderRadius.circular(19),
+          border: Border.all(
+            color: const Color(0xFFF5A65B).withValues(alpha: 0.5),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF5A65B).withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Icon(
+                Icons.admin_panel_settings_rounded,
+                color: Color(0xFFF5A65B),
+                size: 27,
+              ),
+            ),
+
+            const SizedBox(width: 14),
+
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Admin Approval',
+                    style: TextStyle(
+                      color: heading,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    'Verify rescue members and resource entries.',
+                    style: TextStyle(
+                      color: muted,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const Icon(
+              Icons.arrow_forward_ios_rounded,
+              color: Color(0xFFF5A65B),
+              size: 19,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -812,9 +968,6 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
-
-  // BOTTOM NAVIGATION
-  
 
   // SETTINGS BOTTOM SHEET
   void _showSettings(BuildContext context) {
@@ -1011,5 +1164,4 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
-
 }

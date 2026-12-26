@@ -1,6 +1,7 @@
+
 import 'package:material_ui/material_ui.dart';
 import 'screens/main_shell.dart';
-
+import 'screens/rescue_login_screen.dart';
 void main() {
   runApp(const EcoNavApp());
 }
@@ -15,6 +16,7 @@ class EcoNavApp extends StatefulWidget {
 class _EcoNavAppState extends State<EcoNavApp> {
   ThemeMode _themeMode = ThemeMode.dark;
   bool _showSplash = true;
+  final bool _testRescueLogin = false;
 
   void changeTheme(ThemeMode mode) {
     setState(() {
@@ -52,7 +54,7 @@ class _EcoNavAppState extends State<EcoNavApp> {
         ),
       ),
 
-      home: _showSplash
+     home: _showSplash
     ? SplashScreen(
         onFinished: () {
           setState(() {
@@ -60,12 +62,12 @@ class _EcoNavAppState extends State<EcoNavApp> {
           });
         },
       )
-    : MainShell(
-        themeMode: _themeMode,
-        onThemeChanged: changeTheme,
-      ),
-          
-      
+    : _testRescueLogin
+        ? const RescueLoginScreen()
+        : MainShell(
+            themeMode: _themeMode,
+            onThemeChanged: changeTheme,
+          ),
     );
   }
 }
