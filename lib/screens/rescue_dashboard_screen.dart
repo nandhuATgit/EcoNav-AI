@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'resource_management_screen.dart';
 import 'coordination_screen.dart';
+import 'rescue_messages_screen.dart';
 
 class RescueDashboardScreen extends StatelessWidget {
   final Map<String, dynamic> user;
@@ -85,7 +86,10 @@ class RescueDashboardScreen extends StatelessWidget {
                 subtitle: const Text(
                   'Add, update and manage disaster relief resources.',
                 ),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                trailing: const Icon(
+                  Icons.arrow_forward_ios,
+                  size: 16,
+                ),
                 onTap: () {
                   Navigator.push(
                     context,
@@ -100,31 +104,50 @@ class RescueDashboardScreen extends StatelessWidget {
             ),
 
             Card(
-  child: ListTile(
-    leading: const Icon(Icons.campaign),
-    title: const Text('Coordination'),
-    subtitle: const Text(
-      'Post and view resource availability updates.',
-    ),
-    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-    onTap: () {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => CoordinationScreen(user: user),
-        ),
-      );
-    },
-  ),
-),
-
-            const Card(
               child: ListTile(
-                leading: Icon(Icons.message),
-                title: Text('Messages'),
-                subtitle: Text(
-                  'Access emergency communication.',
+                leading: const Icon(Icons.campaign),
+                title: const Text('Coordination'),
+                subtitle: const Text(
+                  'Post and view resource availability updates.',
                 ),
+                trailing: const Icon(
+                  Icons.arrow_forward_ios,
+                  size: 16,
+                ),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => CoordinationScreen(
+                        user: user,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.message),
+                title: const Text('Messages'),
+                subtitle: const Text(
+                  'Send and receive messages with rescue team members.',
+                ),
+                trailing: const Icon(
+                  Icons.arrow_forward_ios,
+                  size: 16,
+                ),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => RescueMessagesScreen(
+                        user: user,
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ],

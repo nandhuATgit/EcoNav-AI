@@ -48,7 +48,6 @@ class _AdminApprovalScreenState
       if (!mounted) return;
 
       setState(() => _isLoading = false);
-
       _showMessage('Failed to load data: $e');
     }
   }
@@ -57,6 +56,26 @@ class _AdminApprovalScreenState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
+  }
+
+  // Checks whether a resource has valid GPS coordinates.
+  bool _hasValidCoordinates(Map<String, dynamic> resource) {
+    final latitude = double.tryParse(
+      resource['latitude']?.toString() ?? '',
+    );
+
+    final longitude = double.tryParse(
+      resource['longitude']?.toString() ?? '',
+    );
+
+    return latitude != null &&
+        longitude != null &&
+        latitude.isFinite &&
+        longitude.isFinite &&
+        latitude >= -90 &&
+        latitude <= 90 &&
+        longitude >= -180 &&
+        longitude <= 180;
   }
 
   Future<void> _approveUser(int id) async {
@@ -83,7 +102,18 @@ class _AdminApprovalScreenState
     }
   }
 
-  Future<void> _verifyResource(int id) async {
+  Future<void> _verifyResource(
+    Map<String, dynamic> resource,
+  ) async {
+    final int id = resource['id'] as int;
+
+    if (!_hasValidCoordinates(resource)) {
+      _showMessage(
+        'Cannot verify: valid map coordinates are required.',
+      );
+      return;
+    }
+
     try {
       await DatabaseHelper.instance.verifyResource(id);
       await _loadData();
@@ -257,6 +287,8 @@ class _AdminApprovalScreenState
           final resource = _resources[index];
 
           final int id = resource['id'] as int;
+          final bool hasCoordinates =
+              _hasValidCoordinates(resource);
 
           return Card(
             margin: const EdgeInsets.only(bottom: 12),
@@ -274,11 +306,13 @@ class _AdminApprovalScreenState
                   const SizedBox(height: 8),
                   Text('Type: ${resource['type']}'),
                   Text('Location: ${resource['location']}'),
+
                   if (resource['capacity'] != null)
                     Text(
                       'Capacity: ${resource['occupancy'] ?? 0}'
                       '/${resource['capacity']}',
                     ),
+
                   const SizedBox(height: 8),
                   Text(
                     'Added by: ${resource['updated_by'] ?? 'Unknown'}',
@@ -286,7 +320,64 @@ class _AdminApprovalScreenState
                   Text(
                     'Updated: ${resource['updated_at'] ?? 'Unknown'}',
                   ),
+
                   const SizedBox(height: 12),
+
+                  if (hasCoordinates) ...[
+                    const Text(
+                      'Map Coordinates',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      'Latitude: ${resource['latitude']}',
+                    ),
+                    Text(
+                      'Longitude: ${resource['longitude']}',
+                    ),
+                    const SizedBox(height: 8),
+                    const Row(
+                      children: [
+                        Icon(
+                          Icons.check_circle,
+                          color: Colors.green,
+                          size: 18,
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          'Valid coordinates available',
+                          style: TextStyle(
+                            color: Colors.green,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ] else ...[
+                    const Row(
+                      children: [
+                        Icon(
+                          Icons.warning,
+                          color: Colors.orange,
+                          size: 18,
+                        ),
+                        SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Missing or invalid coordinates. '
+                            'The rescue member must edit this '
+                            'resource and select a map location.',
+                            style: TextStyle(
+                              color: Colors.orange,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+
+                  const SizedBox(height: 12),
+
                   const Text(
                     'Status: UNVERIFIED',
                     style: TextStyle(
@@ -294,12 +385,16 @@ class _AdminApprovalScreenState
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+
                   const SizedBox(height: 12),
+
                   Row(
                     children: [
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () => _verifyResource(id),
+                          onPressed: hasCoordinates
+                              ? () => _verifyResource(resource)
+                              : null,
                           child: const Text('Verify'),
                         ),
                       ),

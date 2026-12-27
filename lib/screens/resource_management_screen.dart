@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../database/database_helper.dart';
+import 'resource_location_picker_screen.dart';
 
 class ResourceManagementScreen extends StatefulWidget {
   final Map<String, dynamic> user;
@@ -55,6 +56,25 @@ class _ResourceManagementScreenState
     );
   }
 
+  bool _hasValidCoordinates(Map<String, dynamic> resource) {
+    final latitude = double.tryParse(
+      resource['latitude']?.toString() ?? '',
+    );
+
+    final longitude = double.tryParse(
+      resource['longitude']?.toString() ?? '',
+    );
+
+    return latitude != null &&
+        longitude != null &&
+        latitude.isFinite &&
+        longitude.isFinite &&
+        latitude >= -90 &&
+        latitude <= 90 &&
+        longitude >= -180 &&
+        longitude <= 180;
+  }
+
   Future<void> _showResourceForm({
     Map<String, dynamic>? resource,
   }) async {
@@ -71,8 +91,6 @@ class _ResourceManagementScreenState
 
     result['updated_by'] = widget.user['member_id'];
     result['updated_at'] = now;
-
-    // Every new or modified resource needs verification.
     result['verified'] = 0;
 
     try {
@@ -134,9 +152,8 @@ class _ResourceManagementScreenState
 
   Widget _buildResourceCard(Map<String, dynamic> resource) {
     final bool isVerified = resource['verified'] == 1;
-
-    final latitude = resource['latitude'];
-    final longitude = resource['longitude'];
+    final bool hasCoordinates =
+        _hasValidCoordinates(resource);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -178,28 +195,40 @@ class _ResourceManagementScreenState
                 ),
               ],
             ),
-
             const SizedBox(height: 8),
-
             Text('Type: ${resource['type']}'),
             Text('Location: ${resource['location']}'),
-            Text('Capacity: ${resource['capacity'] ?? 'Not specified'}'),
+            Text(
+              'Capacity: ${resource['capacity'] ?? 'Not specified'}',
+            ),
             Text('Occupancy: ${resource['occupancy'] ?? 0}'),
-
-            if (latitude != null && longitude != null) ...[
-              const SizedBox(height: 6),
-              Text('Latitude: $latitude'),
-              Text('Longitude: $longitude'),
-            ] else ...[
-              const SizedBox(height: 6),
-              const Text(
-                'Coordinates: Not added',
-                style: TextStyle(color: Colors.orange),
-              ),
-            ],
-
             const SizedBox(height: 8),
-
+            Row(
+              children: [
+                Icon(
+                  hasCoordinates
+                      ? Icons.location_on
+                      : Icons.location_off,
+                  size: 18,
+                  color: hasCoordinates
+                      ? Colors.green
+                      : Colors.orange,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  hasCoordinates
+                      ? 'Map location selected'
+                      : 'Map location not selected',
+                  style: TextStyle(
+                    color: hasCoordinates
+                        ? Colors.green
+                        : Colors.orange,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             Row(
               children: [
                 Icon(
@@ -207,26 +236,27 @@ class _ResourceManagementScreenState
                       ? Icons.verified
                       : Icons.pending_actions,
                   size: 18,
-                  color: isVerified ? Colors.green : Colors.orange,
+                  color: isVerified
+                      ? Colors.green
+                      : Colors.orange,
                 ),
                 const SizedBox(width: 6),
                 Text(
                   isVerified ? 'Verified' : 'Unverified',
                   style: TextStyle(
-                    color: isVerified ? Colors.green : Colors.orange,
+                    color: isVerified
+                        ? Colors.green
+                        : Colors.orange,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
             ),
-
             const SizedBox(height: 5),
-
             Text(
               'Updated by: ${resource['updated_by'] ?? 'Unknown'}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
-
             Text(
               'Last updated: ${resource['updated_at'] ?? 'Unknown'}',
               style: Theme.of(context).textTheme.bodySmall,
@@ -265,7 +295,6 @@ class _ResourceManagementScreenState
                     'Logged in as ${widget.user['full_name']}',
                   ),
                   const SizedBox(height: 20),
-
                   if (_resources.isEmpty)
                     const Padding(
                       padding: EdgeInsets.only(top: 70),
@@ -297,7 +326,7 @@ class _ResourceManagementScreenState
   }
 }
 
-// Form for adding and editing resources.
+// Resource form for adding and editing resources.
 
 class ResourceFormDialog extends StatefulWidget {
   final Map<String, dynamic>? resource;
@@ -333,6 +362,7 @@ class _ResourceFormDialogState extends State<ResourceFormDialog> {
   ];
 
   late String _selectedType;
+  bool _isPickingLocation = false;
 
   @override
   void initState() {
@@ -382,6 +412,88 @@ class _ResourceFormDialogState extends State<ResourceFormDialog> {
     super.dispose();
   }
 
+  bool get _hasValidSelectedLocation {
+    final latitude = double.tryParse(
+      _latitudeController.text.trim(),
+    );
+
+    final longitude = double.tryParse(
+      _longitudeController.text.trim(),
+    );
+
+    return latitude != null &&
+        longitude != null &&
+        latitude.isFinite &&
+        longitude.isFinite &&
+        latitude >= -90 &&
+        latitude <= 90 &&
+        longitude >= -180 &&
+        longitude <= 180;
+  }
+
+  Future<void> _pickLocation() async {
+    setState(() {
+      _isPickingLocation = true;
+    });
+
+    try {
+      final result = await Navigator.push<Map<String, Object?>>(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              const ResourceLocationPickerScreen(),
+        ),
+      );
+
+      if (!mounted || result == null) return;
+
+      final latitudeValue = result['latitude'];
+      final longitudeValue = result['longitude'];
+
+      if (latitudeValue is! num ||
+          longitudeValue is! num) {
+        throw const FormatException(
+          'The map did not return valid coordinates.',
+        );
+      }
+
+      final latitude = latitudeValue.toDouble();
+      final longitude = longitudeValue.toDouble();
+
+      if (!latitude.isFinite ||
+          !longitude.isFinite ||
+          latitude < -90 ||
+          latitude > 90 ||
+          longitude < -180 ||
+          longitude > 180) {
+        throw const FormatException(
+          'The selected map location is invalid.',
+        );
+      }
+
+      setState(() {
+        _latitudeController.text =
+            latitude.toStringAsFixed(6);
+        _longitudeController.text =
+            longitude.toStringAsFixed(6);
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Unable to select location: $e'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isPickingLocation = false;
+        });
+      }
+    }
+  }
+
   String? _validateNumber(String? value, String field) {
     if (value == null || value.trim().isEmpty) {
       return null;
@@ -396,51 +508,8 @@ class _ResourceFormDialogState extends State<ResourceFormDialog> {
     return null;
   }
 
-  String? _validateLatitude(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return null;
-    }
-
-    final number = double.tryParse(value.trim());
-
-    if (number == null || number < -90 || number > 90) {
-      return 'Enter latitude between -90 and 90';
-    }
-
-    return null;
-  }
-
-  String? _validateLongitude(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return null;
-    }
-
-    final number = double.tryParse(value.trim());
-
-    if (number == null || number < -180 || number > 180) {
-      return 'Enter longitude between -180 and 180';
-    }
-
-    return null;
-  }
-
   void _saveResource() {
     if (!_formKey.currentState!.validate()) return;
-
-    final latitudeText = _latitudeController.text.trim();
-    final longitudeText = _longitudeController.text.trim();
-
-    // Both coordinates must be entered together.
-    if (latitudeText.isEmpty != longitudeText.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Enter both latitude and longitude, or leave both empty.',
-          ),
-        ),
-      );
-      return;
-    }
 
     final capacity = _capacityController.text.trim().isEmpty
         ? null
@@ -461,13 +530,22 @@ class _ResourceFormDialogState extends State<ResourceFormDialog> {
       return;
     }
 
-    final latitude = latitudeText.isEmpty
-        ? null
-        : double.parse(latitudeText);
+    if (!_hasValidSelectedLocation) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please select the resource location on the map.',
+          ),
+        ),
+      );
+      return;
+    }
 
-    final longitude = longitudeText.isEmpty
-        ? null
-        : double.parse(longitudeText);
+    final latitude =
+        double.parse(_latitudeController.text.trim());
+
+    final longitude =
+        double.parse(_longitudeController.text.trim());
 
     Navigator.pop(context, {
       'name': _nameController.text.trim(),
@@ -483,6 +561,7 @@ class _ResourceFormDialogState extends State<ResourceFormDialog> {
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.resource != null;
+    final hasLocation = _hasValidSelectedLocation;
 
     return AlertDialog(
       title: Text(
@@ -507,9 +586,7 @@ class _ResourceFormDialogState extends State<ResourceFormDialog> {
                   return null;
                 },
               ),
-
               const SizedBox(height: 12),
-
               DropdownButtonFormField<String>(
                 initialValue: _selectedType,
                 decoration: const InputDecoration(
@@ -529,14 +606,12 @@ class _ResourceFormDialogState extends State<ResourceFormDialog> {
                   }
                 },
               ),
-
               const SizedBox(height: 12),
-
               TextFormField(
                 controller: _locationController,
                 decoration: const InputDecoration(
-                  labelText: 'Location',
-                  hintText: 'Enter resource location',
+                  labelText: 'Location / Address',
+                  hintText: 'Enter resource address or area',
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -545,50 +620,73 @@ class _ResourceFormDialogState extends State<ResourceFormDialog> {
                   return null;
                 },
               ),
+              const SizedBox(height: 18),
 
-              const SizedBox(height: 12),
-
-              TextFormField(
-                controller: _latitudeController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                  signed: true,
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _isPickingLocation
+                      ? null
+                      : _pickLocation,
+                  icon: _isPickingLocation
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Icon(Icons.map_outlined),
+                  label: Text(
+                    _isPickingLocation
+                        ? 'Opening Map...'
+                        : hasLocation
+                            ? 'Change Location on Map'
+                            : 'Pick Location on Map',
+                  ),
                 ),
-                decoration: const InputDecoration(
-                  labelText: 'Latitude (Optional)',
-                  hintText: 'Example: 10.5276',
-                ),
-                validator: _validateLatitude,
-              ),
-
-              const SizedBox(height: 12),
-
-              TextFormField(
-                controller: _longitudeController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                  signed: true,
-                ),
-                decoration: const InputDecoration(
-                  labelText: 'Longitude (Optional)',
-                  hintText: 'Example: 76.2144',
-                ),
-                validator: _validateLongitude,
               ),
 
               const SizedBox(height: 8),
 
-              const Text(
-                'Enter the geographical coordinates of the resource. '
-                'Both fields must be filled together.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey,
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.grey.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      hasLocation
+                          ? Icons.check_circle
+                          : Icons.location_off,
+                      color: hasLocation
+                          ? Colors.green
+                          : Colors.orange,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        hasLocation
+                            ? 'Location selected successfully'
+                            : 'Location not selected. Please choose a location on the map.',
+                        style: TextStyle(
+                          color: hasLocation
+                              ? Colors.green
+                              : Colors.orange,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
               const SizedBox(height: 12),
-
               TextFormField(
                 controller: _capacityController,
                 keyboardType: TextInputType.number,
@@ -599,9 +697,7 @@ class _ResourceFormDialogState extends State<ResourceFormDialog> {
                 validator: (value) =>
                     _validateNumber(value, 'Capacity'),
               ),
-
               const SizedBox(height: 12),
-
               TextFormField(
                 controller: _occupancyController,
                 keyboardType: TextInputType.number,
